@@ -1,0 +1,64 @@
+# top functions by own time
+# C=16 reliable, 5 runs merged; the process holds the servers and the clients
+# cpu: Intel(R) Core(TM) Ultra 7 265U
+# cores/threads visible to WSL: 7/14
+# ram visible to WSL: 7.5 GiB
+# uname: Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+# wsl: WSL version: 2.5.10.0; Kernel version: 6.6.87.2-1; WSLg version: 1.0.66; MSRDC version: 1.2.6074; Direct3D version: 1.611.1-81528511; DXCore version: 10.0.26100.1-240331-1435.ge-release; Windows version: 10.0.26300.10251
+# compiler: go version go1.25.3 linux/amd64 (selected by go.mod; go on PATH is go1.22.2)
+# build: go test -c -o bench/build/work/20261223-171133-2404522/shardkv.test ./shardkv (Go default optimisation, no -race)
+# environment: GOMAXPROCS=default, GOGC=default, GOFLAGS=none, ulimit -n 1048576
+# date: 2026-12-23T17:11:34-06:00
+# git: f5fe8b80c67ceab5c44f7d15170da547fb0a364d on perf-bench, 0 uncommitted paths
+# load average at start: 4.42 4.13 3.78
+# note: WSL2 is a virtual machine; timings can be noisy
+# command: go tool pprof -top -nodecount=40
+File: shardkv.test
+Build ID: 4afe5dd8bee14e3882e70cb7553a09278bd0d3fd
+Type: cpu
+Time: 2026-12-23 17:16:04 CST
+Duration: 100.68s, Total samples = 67.65s (67.19%)
+Showing nodes accounting for 46.42s, 68.62% of 67.65s total
+Dropped 669 nodes (cum <= 0.34s)
+Showing top 40 nodes out of 247
+      flat  flat%   sum%        cum   cum%
+    15.80s 23.36% 23.36%     15.80s 23.36%  internal/runtime/syscall.Syscall6
+    13.13s 19.41% 42.76%     13.13s 19.41%  runtime.futex
+     1.24s  1.83% 44.60%      1.24s  1.83%  runtime.nextFreeFast (inline)
+     1.14s  1.69% 46.28%      1.14s  1.69%  runtime.memclrNoHeapPointers
+     0.96s  1.42% 47.70%      0.96s  1.42%  runtime.procyield
+     0.86s  1.27% 48.97%      0.91s  1.35%  runtime.(*mspan).writeHeapBitsSmall
+     0.76s  1.12% 50.10%      0.76s  1.12%  runtime.memmove
+     0.73s  1.08% 51.18%      2.81s  4.15%  runtime.scanobject
+     0.71s  1.05% 52.22%      1.72s  2.54%  runtime.pcvalue
+     0.68s  1.01% 53.23%      0.78s  1.15%  runtime.step
+     0.66s  0.98% 54.21%      2.11s  3.12%  internal/sync.(*HashTrieMap[go.shape.interface {},go.shape.interface {}]).Load
+     0.61s   0.9% 55.11%      2.59s  3.83%  runtime.adjustframe
+     0.61s   0.9% 56.01%      0.61s   0.9%  runtime.usleep
+     0.53s  0.78% 56.79%      0.53s  0.78%  runtime.(*mspan).base (inline)
+     0.51s  0.75% 57.55%      2.87s  4.24%  runtime.lock2
+     0.47s  0.69% 58.24%      4.42s  6.53%  runtime.mallocgcSmallScanNoHeader
+     0.46s  0.68% 58.92%      0.58s  0.86%  runtime.findObject
+     0.39s  0.58% 59.50%      1.61s  2.38%  runtime.stealWork
+     0.37s  0.55% 60.04%     11.42s 16.88%  encoding/gob.(*Decoder).compileDec
+     0.37s  0.55% 60.59%      1.21s  1.79%  runtime.(*unwinder).resolveInternal
+     0.37s  0.55% 61.14%      3.61s  5.34%  runtime.newobject
+     0.36s  0.53% 61.67%      0.36s  0.53%  runtime.(*gcBits).bitp (inline)
+     0.36s  0.53% 62.20%      0.38s  0.56%  runtime.findfunc
+     0.35s  0.52% 62.72%      0.35s  0.52%  runtime.(*mspan).heapBitsSmallForAddr
+     0.35s  0.52% 63.24%      0.35s  0.52%  runtime.duffcopy
+     0.33s  0.49% 63.73%      1.52s  2.25%  runtime.(*stkframe).getStackMap
+     0.32s  0.47% 64.20%      0.34s   0.5%  runtime.adjustpointers
+     0.31s  0.46% 64.66%      7.96s 11.77%  runtime.mallocgc
+     0.28s  0.41% 65.07%      1.74s  2.57%  encoding/gob.(*Encoder).encodeStruct
+     0.27s   0.4% 65.47%      5.86s  8.66%  runtime.unlock2
+     0.25s  0.37% 65.84%      2.05s  3.03%  encoding/gob.(*Decoder).decodeStruct
+     0.25s  0.37% 66.21%      0.89s  1.32%  runtime.runqgrab
+     0.23s  0.34% 66.55%     17.74s 26.22%  runtime.findRunnable
+     0.22s  0.33% 66.87%      0.90s  1.33%  runtime.selectgo
+     0.21s  0.31% 67.18%      1.03s  1.52%  encoding/gob.(*Decoder).compatibleType
+     0.21s  0.31% 67.49%      2.69s  3.98%  reflect.(*structType).FieldByName
+     0.20s   0.3% 67.79%      0.40s  0.59%  runtime.(*spanSet).push
+     0.20s   0.3% 68.09%      1.19s  1.76%  runtime.nilinterhash
+     0.19s  0.28% 68.37%      7.76s 11.47%  encoding/gob.(*Decoder).decOpFor
+     0.17s  0.25% 68.62%      2.66s  3.93%  runtime.mallocgcSmallNoscan

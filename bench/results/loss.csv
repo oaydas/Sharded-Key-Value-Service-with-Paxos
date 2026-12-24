@@ -1,0 +1,29 @@
+# unreliable mode: share of RPCs that fail, 20000 RPCs per probe
+# cpu: Intel(R) Core(TM) Ultra 7 265U
+# cores/threads visible to WSL: 7/14
+# ram visible to WSL: 7.5 GiB
+# uname: Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+# wsl: WSL version: 2.5.10.0; Kernel version: 6.6.87.2-1; WSLg version: 1.0.66; MSRDC version: 1.2.6074; Direct3D version: 1.611.1-81528511; DXCore version: 10.0.26100.1-240331-1435.ge-release; Windows version: 10.0.26300.10251
+# compiler: go version go1.25.3 linux/amd64 (selected by go.mod; go on PATH is go1.22.2)
+# build: go test -c -o bench/build/work/20261223-171133-2404522/shardkv.test ./shardkv (Go default optimisation, no -race)
+# environment: GOMAXPROCS=default, GOGC=default, GOFLAGS=none, ulimit -n 1048576
+# date: 2026-12-23T17:11:34-06:00
+# git: f5fe8b80c67ceab5c44f7d15170da547fb0a364d on perf-bench, 0 uncommitted paths
+# load average at start: 4.42 4.13 3.78
+# note: WSL2 is a virtual machine; timings can be noisy
+config,repeat,status,detail,probe,rpcs,caller_saw_failure,failure_pct,failure_pct_ci95_low,failure_pct_ci95_high,request_dropped,request_dropped_pct,reply_dropped,reply_dropped_pct_of_all,reply_dropped_pct_of_processed
+unreliable,1,ok,,paxos-peer Paxos.Inform to shardkv,20000,5588,27.94,27.32,28.57,1999,9.99,3589,17.95,19.94
+unreliable,1,ok,,ShardKV.AssignShard to shardkv,20000,5583,27.91,27.30,28.54,,,,,
+unreliable,1,ok,,ShardMaster.Query to shard master,300,0,0.00,0.00,1.26,,,,,
+unreliable,2,ok,,paxos-peer Paxos.Inform to shardkv,20000,5665,28.32,27.70,28.95,1972,9.86,3693,18.46,20.48
+unreliable,2,ok,,ShardKV.AssignShard to shardkv,20000,5628,28.14,27.52,28.77,,,,,
+unreliable,2,ok,,ShardMaster.Query to shard master,300,0,0.00,0.00,1.26,,,,,
+unreliable,3,ok,,paxos-peer Paxos.Inform to shardkv,20000,5550,27.75,27.13,28.37,2023,10.12,3527,17.64,19.62
+unreliable,3,ok,,ShardKV.AssignShard to shardkv,20000,5647,28.23,27.62,28.86,,,,,
+unreliable,3,ok,,ShardMaster.Query to shard master,300,0,0.00,0.00,1.26,,,,,
+unreliable,4,ok,,paxos-peer Paxos.Inform to shardkv,20000,5667,28.34,27.71,28.96,2069,10.35,3598,17.99,20.07
+unreliable,4,ok,,ShardKV.AssignShard to shardkv,20000,5650,28.25,27.63,28.88,,,,,
+unreliable,4,ok,,ShardMaster.Query to shard master,300,0,0.00,0.00,1.26,,,,,
+unreliable,5,ok,,paxos-peer Paxos.Inform to shardkv,20000,5672,28.36,27.74,28.99,2015,10.07,3657,18.29,20.33
+unreliable,5,ok,,ShardKV.AssignShard to shardkv,20000,5548,27.74,27.12,28.36,,,,,
+unreliable,5,ok,,ShardMaster.Query to shard master,300,0,0.00,0.00,1.26,,,,,
