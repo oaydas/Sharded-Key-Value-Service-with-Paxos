@@ -66,7 +66,7 @@ Only the `*_impl.go` files are intended to be modified.
 To support this project, `paxosrsm` is initialized with **two** callbacks:
 
 - `applyOp(op)` — invoked once per decided log entry, in log order.
-- `equals(a, b)` — invoked to compare two log entries for equality. This is needed inside `AddOp` to detect when a slot Claude/the proposer was racing for was already decided with the *same* operation it was trying to propose (avoiding double application). It exists because the operations stored in the log are not natively comparable with `==` (they typically contain maps or slices).
+- `equals(a, b)` — invoked to compare two log entries for equality. This is needed inside `AddOp` to detect when a slot the proposer was racing for was already decided with the *same* operation it was trying to propose (avoiding double application). It exists because the operations stored in the log are not natively comparable with `==` (they typically contain maps or slices).
 
 ### Shard Master (`shardmaster`)
 
