@@ -1,7 +1,10 @@
 package shardmaster
 
 import (
+	"errors"
+	"net"
 	"slices"
+	"syscall"
 	"time"
 
 	"umich.edu/eecs491/proj4/common"
@@ -12,6 +15,12 @@ const (
 	OpLeave = 2
 	OpMove  = 3
 	OpQuery = 4
+)
+
+const (
+	assignRetry       = 100 * time.Millisecond // between rounds while the caller waits
+	backgroundRetry   = time.Second            // between rounds after the caller has moved on
+	unreachableRounds = 3                      // rounds without any listening server before moving on
 )
 
 // Define what goes into "value" that Paxos is used to agree upon.
@@ -326,15 +335,67 @@ func (sm *ShardMaster) getConfig(num int) Config {
 	}
 }
 
+// listening reports whether a server may be accepting connections at srv. Only
+// "no such socket" and "connection refused" count as no: a server that is busy or
+// drops requests is still there.
+func listening(srv string) bool {
+	conn, err := net.Dial("unix", srv)
+	if err == nil {
+		conn.Close()
+		return true
+	}
+	return !errors.Is(err, syscall.ENOENT) && !errors.Is(err, syscall.ECONNREFUSED)
+}
+
+// offerShard sends one AssignShard RPC to each owner in turn until one accepts.
+// reachable is false only if no owner is listening at all.
+func offerShard(owners []string, args *common.AssignArgs) (accepted, reachable bool) {
+	for _, srv := range owners {
+		var reply common.AssignReply
+		if common.Call(srv, "ShardKV.AssignShard", args, &reply) {
+			return true, true
+		}
+		if listening(srv) {
+			reachable = true
+		}
+	}
+	return false, reachable
+}
+
+// pause sleeps for d and returns false if the server was killed meanwhile.
+func (sm *ShardMaster) pause(d time.Duration) bool {
+	select {
+	case <-sm.term:
+		return false
+	case <-time.After(d):
+		return true
+	}
+}
+
+// assignLater keeps offering a shard to a group that was unreachable, so the
+// group still gets it if its servers come up. Late delivery is safe: a shardkv
+// group ignores configs it has passed, and a later owner that pulls from this
+// group retries until this assignment has been installed and released.
+func (sm *ShardMaster) assignLater(owners []string, args *common.AssignArgs) {
+	for sm.pause(backgroundRetry) {
+		if accepted, _ := offerShard(owners, args); accepted {
+			return
+		}
+	}
+}
+
 // dispatchFor sends AssignShard RPCs for each shard whose owner changed
 // between configs[configNum-1] and configs[configNum]. Shards are
-// dispatched strictly one at a time per the spec.
+// dispatched one at a time. It waits for each shard to be accepted, except
+// by a group with no listening server: those shards are left to assignLater,
+// so that an unreachable group cannot block the caller forever.
 func (sm *ShardMaster) dispatchFor(configNum int) {
 	if configNum <= 0 {
 		return
 	}
 	prev := sm.getConfig(configNum - 1)
 	latest := sm.getConfig(configNum)
+	unreachable := map[int64]bool{} // groups already given up on in this call
 
 	for s := 0; s < common.NShards; s++ {
 		newGID := latest.Shards[s]
@@ -355,17 +416,26 @@ func (sm *ShardMaster) dispatchFor(configNum int) {
 			Shard:     s,
 			Servers:   prevOwners,
 		}
-		for !sm.isdead() {
-			for _, srv := range newOwners {
-				var reply common.AssignReply
-				if common.Call(srv, "ShardKV.AssignShard", args, &reply) {
-					goto next
-				}
+		for misses := 0; ; {
+			accepted, reachable := offerShard(newOwners, args)
+			if accepted {
+				break
 			}
-			time.Sleep(100 * time.Millisecond)
+			if reachable {
+				misses = 0
+				unreachable[newGID] = false
+			} else {
+				misses++
+			}
+			if unreachable[newGID] || misses >= unreachableRounds {
+				unreachable[newGID] = true
+				go sm.assignLater(newOwners, args)
+				break
+			}
+			if !sm.pause(assignRetry) {
+				return
+			}
 		}
-		return
-	next:
 	}
 }
 

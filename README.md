@@ -91,7 +91,7 @@ When a `Join`, `Leave`, or `Move` produces a new configuration in which shard `S
 2. `Gnew` responds to that assignment by issuing a `ShardKV.PullShard` RPC against `Gold` to fetch the shard's key/value contents (and the relevant duplicate-detection state).
 3. Once the assignment completes, the shard master proceeds to the next shard.
 
-Shard movements within a single configuration change are **serialized** — one shard at a time. The `Join`/`Leave`/`Move` RPC does not return to the caller until the reconfiguration it triggered is fully complete, so once the call returns, every group is ready to serve requests on its new shards.
+Shard movements within a single configuration change are **serialized** — one shard at a time. The `Join`/`Leave`/`Move` RPC does not return to the caller until the reconfiguration it triggered is fully complete, so once the call returns, every group is ready to serve requests on its new shards. The one exception is a group with no listening server at all: the call returns after a few attempts, and the shard master keeps offering the group its shards in the background until its servers come up.
 
 By design, the only state the shard master maintains is the configuration log itself — duplicate request detection for client-facing shard master RPCs is not implemented (a production system would need this; here, repeated `Join`/`Leave`/`Move` from network retransmission can produce extra log entries, which is acceptable for this design).
 
