@@ -94,5 +94,5 @@ One run of each package with and without `-race` (`bench/results/tests_*.csv`):
 | shardkv | TestConcurrentUnreliable | Pass, 1.7 s | Pass, 2.0 s |
 
 - The data races are goroutines in the test sharing one random number generator (`shardkv/shardkv_test.go:330`). None involves the server code. `TestConcurrentUnreliable` runs the same code, so it can fail the same way in another run.
-- `TestJoinUnreachableGroup` covers a fix made on this branch: joining a group with no running servers used to block forever. The performance numbers above were recorded before that fix, which only affects `Join`, `Leave` and `Move`. Five alternating 16-client runs of each version gave medians of 263.8 (before) and 261.3 (after) operations per second.
+- `TestJoinUnreachableGroup` covers a fix made along with these benchmarks: joining a group with no running servers used to block forever. The performance numbers above were recorded before that fix, which only affects `Join`, `Leave` and `Move`. Five alternating 16-client runs of each version gave medians of 263.8 (before) and 261.3 (after) operations per second.
 
